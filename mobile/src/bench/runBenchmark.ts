@@ -15,6 +15,9 @@ export const DEFAULT_OPTIONS: BenchmarkOptions = {
   warmupDiscard: 25,
   confidenceThreshold: 0.25,
   iouThreshold: 0.7,
+  // A referência do marco 1 saiu do Ultralytics só com o NMS por caixa: 1
+  // desliga a regra da spec 009 na prática, para a comparação continuar valendo.
+  coverThreshold: 1,
 };
 
 export async function runBenchmark(

@@ -14,6 +14,7 @@ App React Native + Expo de detecção e segmentação em tempo real, on-device.
 | **006 · Releitura do recorte** | 🟡 código completo, sem build, falta o aparelho | 20 de 26 |
 | **007 · Modo coleta** | 🟡 código completo, sem build, falta o aparelho | 34 de 41 |
 | **008 · Coleta para treino e prova** | 🟡 código completo, sem build, falta o aparelho | 28 de 34 |
+| **009 · Uma detecção por livro** | 📝 spec escrita | — |
 | Acabamento e adaptação | — | |
 | Android | — | |
 

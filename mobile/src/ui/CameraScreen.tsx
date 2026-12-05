@@ -439,6 +439,7 @@ export default function CameraScreen() {
             <Row c={c} label="transformação" value={`${sample.transformMs.toFixed(2)} ms`} />
             <Row c={c} label="inferência" value={`${sample.inferMs.toFixed(2)} ms`} />
             <Row c={c} label="decodificação" value={`${sample.decodeMs.toFixed(2)} ms`} />
+            <Row c={c} label="cobertura" value={`${sample.coverMs.toFixed(2)} ms`} />
             <Row c={c} label="ponta-a-ponta" value={`${sample.e2eMs.toFixed(1)} ms`} strong />
             <Row c={c} label="overlay" value={sample.overlayAttached ? 'ligado' : 'DESLIGADO'} />
             <Row c={c} label="desenhadas" value={String(sample.overlayDrawnCount)} />

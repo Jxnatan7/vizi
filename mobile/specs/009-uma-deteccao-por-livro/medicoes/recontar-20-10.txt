@@ -1,0 +1,62 @@
+﻿m0001: refeito 22 / mostrado 22 / visto 22 / verdade 22
+m0002: refeito 23 / mostrado 23 / visto 23 / verdade 22
+m0003: refeito 56 / mostrado 56 / visto 55 / verdade 51
+m0004: refeito 7 / mostrado 7 / visto 5 / verdade 2
+m0005: refeito 13 / mostrado 13 / visto 12 / verdade 3
+m0006: refeito 28 / mostrado 28 / visto 28 / verdade 26
+m0007: refeito 34 / mostrado 34 / visto 31 / verdade 27
+m0008: refeito 11 / mostrado 11 / visto 11 / verdade 11
+m0009: refeito 12 / mostrado 12 / visto 12 / verdade 10
+m0010: refeito 13 / mostrado 13 / visto 12 / verdade 11
+m0011: refeito 27 / mostrado 27 / visto 27 / verdade 27
+m0012: refeito 39 / mostrado 39 / visto 39 / verdade 38
+m0013: refeito 24 / mostrado 24 / visto 24 / verdade 23
+m0014: refeito 18 / mostrado 18 / visto 18 / verdade 16
+m0015: refeito 9 / mostrado 9 / visto 9 / verdade 9
+c0001: refeito 22 / mostrado 22 / visto 22 / verdade 22
+c0002: refeito 22 / mostrado 22 / visto 22 / verdade 18
+c0003: refeito 35 / mostrado 35 / visto 35 / verdade 35
+c0004: refeito 24 / mostrado 24 / visto 24 / verdade 23
+c0005: refeito 35 / mostrado 35 / visto 35 / verdade 16
+c0006: refeito 37 / mostrado 37 / visto 37 / verdade 16
+c0007: refeito 34 / mostrado 34 / visto 34 / verdade 26
+c0008: refeito 46 / mostrado 46 / visto 46 / verdade 38
+c0009: refeito 27 / mostrado 27 / visto 27 / verdade 27
+c0010: refeito 12 / mostrado 12 / visto 12 / verdade 11
+c0011: refeito 13 / mostrado 13 / visto 13 / verdade 11
+c0012: refeito 16 / mostrado 16 / visto 16 / verdade 10
+
+27 itens � visto � verdade: exatas 7/27, erro m�dio 3.70
+refeito � mostrado: 27/27 batem
+
+--- com --cobertura 0.8 ---
+m0001: refeito 22 / mostrado 22 / visto 22 / verdade 22
+m0002: refeito 22 / mostrado 23 / visto 22 / verdade 22
+m0003: refeito 53 / mostrado 56 / visto 52 / verdade 51
+m0004: refeito 6 / mostrado 7 / visto 4 / verdade 2
+m0005: refeito 12 / mostrado 13 / visto 11 / verdade 3
+m0006: refeito 28 / mostrado 28 / visto 28 / verdade 26
+m0007: refeito 29 / mostrado 34 / visto 28 / verdade 27
+m0008: refeito 11 / mostrado 11 / visto 11 / verdade 11
+m0009: refeito 12 / mostrado 12 / visto 12 / verdade 10
+m0010: refeito 12 / mostrado 13 / visto 12 / verdade 11
+m0011: refeito 27 / mostrado 27 / visto 27 / verdade 27
+m0012: refeito 39 / mostrado 39 / visto 39 / verdade 38
+m0013: refeito 24 / mostrado 24 / visto 24 / verdade 23
+m0014: refeito 17 / mostrado 18 / visto 17 / verdade 16
+m0015: refeito 9 / mostrado 9 / visto 9 / verdade 9
+c0001: refeito 22 / mostrado 22 / visto 22 / verdade 22
+c0002: refeito 20 / mostrado 22 / visto 20 / verdade 18
+c0003: refeito 34 / mostrado 35 / visto 34 / verdade 35
+c0004: refeito 24 / mostrado 24 / visto 24 / verdade 23
+c0005: refeito 21 / mostrado 35 / visto 21 / verdade 16
+c0006: refeito 24 / mostrado 37 / visto 24 / verdade 16
+c0007: refeito 26 / mostrado 34 / visto 26 / verdade 26
+c0008: refeito 38 / mostrado 46 / visto 38 / verdade 38
+c0009: refeito 27 / mostrado 27 / visto 27 / verdade 27
+c0010: refeito 11 / mostrado 12 / visto 11 / verdade 11
+c0011: refeito 13 / mostrado 13 / visto 13 / verdade 11
+c0012: refeito 14 / mostrado 16 / visto 14 / verdade 10
+
+27 itens � visto � verdade: exatas 10/27, erro m�dio 1.59
+(com --cobertura 0.8: o mostrado � o do app sem esse limiar)

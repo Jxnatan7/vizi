@@ -20,6 +20,11 @@ export const DEFAULT_SESSION: SessionOptions = {
   transform: 'stretch',
   confidenceThreshold: 0.25,
   iouThreshold: 0.7,
+  // Sai a detecção com 80% ou mais da silhueta dentro da de outra mais
+  // confiante: o mesmo livro visto duas vezes. 0,8 é o único limiar medido que
+  // não piora nenhuma das 27 leituras de 20/10 (spec 009, R63); 0,6 é o
+  // candidato para quando as coletas novas chegarem.
+  coverThreshold: 0.8,
   band: DEFAULT_BAND,
 };
 

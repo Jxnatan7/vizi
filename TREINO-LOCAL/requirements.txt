@@ -1,0 +1,3 @@
+# Instale o PyTorch com CUDA ANTES (GUIA.md, seção 2.4) — este arquivo não o traz,
+# senão o pip pode puxar o PyTorch de CPU.
+ultralytics==8.4.226

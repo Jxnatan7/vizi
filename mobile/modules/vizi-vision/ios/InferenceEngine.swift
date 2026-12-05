@@ -154,14 +154,23 @@ final class InferenceEngine {
     /// Segurar a referência é seguro: o Core ML aloca saídas novas a cada
     /// predição — o projeto não usa `outputBackings`.
     var detections: MLMultiArray?
+    /// O que saiu do `Decode`, antes da regra de cobertura (spec 009).
+    /// `instances` é esta lista sem as cobertas, na mesma ordem.
+    var decoded: [Instance] = []
+    /// A regra de cobertura, uma por instância de **`decoded`** (não de
+    /// `instances`): `coveredBy` indexa `decoded`.
+    var covers: [MaskCover.Cover] = []
+    /// Tempo da regra, fora do `decodeMs`.
+    var coverMs: Double = 0
   }
 
   /// Marco 1: sobre a imagem de referência embarcada.
-  func runOnce(confidenceThreshold: Float, iouThreshold: Float) throws -> RunResult {
+  func runOnce(confidenceThreshold: Float, iouThreshold: Float, coverThreshold: Float) throws -> RunResult {
     guard let referenceBuffer else { throw EngineError.notLoaded }
     return try run(on: referenceBuffer,
                    confidenceThreshold: confidenceThreshold,
-                   iouThreshold: iouThreshold)
+                   iouThreshold: iouThreshold,
+                   coverThreshold: coverThreshold)
   }
 
   /// Marco 2: sobre um frame da câmera já transformado.
@@ -169,7 +178,9 @@ final class InferenceEngine {
   /// O buffer precisa ter exatamente as dimensões de entrada do modelo — o
   /// Core ML não redimensiona buffer de pixel, e um tamanho diferente falha em
   /// vez de escalar.
-  func run(on buffer: CVPixelBuffer, confidenceThreshold: Float, iouThreshold: Float) throws -> RunResult {
+  func run(
+    on buffer: CVPixelBuffer, confidenceThreshold: Float, iouThreshold: Float, coverThreshold: Float
+  ) throws -> RunResult {
     guard let model else { throw EngineError.notLoaded }
 
     let cycleStart = CFAbsoluteTimeGetCurrent()
@@ -193,7 +204,7 @@ final class InferenceEngine {
     guard let detections else { throw EngineError.badOutput("saída de detecção ausente") }
 
     let decodeStart = CFAbsoluteTimeGetCurrent()
-    let instances = Decode.instances(
+    let decoded = Decode.instances(
       from: detections,
       maskCoeffCount: maskCoeffCount,
       confidenceThreshold: confidenceThreshold,
@@ -202,13 +213,26 @@ final class InferenceEngine {
       iouThreshold: iouThreshold)
     let decodeMs = (CFAbsoluteTimeGetCurrent() - decodeStart) * 1000
 
+    // A regra de cobertura (spec 009, R61): depois do NMS por caixa, antes de
+    // qualquer faixa ou borda. Toda leitura passa por aqui: ao vivo, foto,
+    // releitura e benchmark recebem a lista já sem as cobertas, e nenhum
+    // consumidor precisa saber que a regra existe.
+    let coverStart = CFAbsoluteTimeGetCurrent()
+    let covers = MaskCover.assess(
+      decoded, protos: protos, imageSide: inputWidth, threshold: coverThreshold)
+    let instances = MaskCover.kept(decoded, covers)
+    let coverMs = (CFAbsoluteTimeGetCurrent() - coverStart) * 1000
+
     return RunResult(
       modelMs: modelMs,
       decodeMs: decodeMs,
       cycleMs: (CFAbsoluteTimeGetCurrent() - cycleStart) * 1000,
       instances: instances,
       protos: protos,
-      detections: detections)
+      detections: detections,
+      decoded: decoded,
+      covers: covers,
+      coverMs: coverMs)
   }
 
   static func thermalStateLabel() -> String {

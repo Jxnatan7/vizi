@@ -53,6 +53,8 @@ export type BenchmarkOptions = {
   confidenceThreshold: number;
   /** Supressão não-máxima. 0,7 é o padrão do Ultralytics, que gerou a referência. */
   iouThreshold: number;
+  /** A regra de cobertura da spec 009 — ver `SessionOptions.coverThreshold`. */
+  coverThreshold: number;
 };
 
 /**
@@ -100,6 +102,12 @@ export type SessionOptions = {
   transform: TransformMode;
   confidenceThreshold: number;
   iouThreshold: number;
+  /**
+   * Fração da silhueta de uma detecção que, dentro da silhueta de outra mais
+   * confiante, a tira da leitura. (0, 1]. 1 desliga na prática. Spec 009.
+   * Vale para o ao vivo, a foto, a releitura e a coleta da sessão.
+   */
+  coverThreshold: number;
   /** A faixa de interesse. A sessão começa por ela — spec 005, FR-002. */
   band: BandPolicy;
 };
@@ -122,6 +130,8 @@ export type TelemetrySample = {
   transformMs: number;
   inferMs: number;
   decodeMs: number;
+  /** A regra de cobertura (spec 009), fora do `decodeMs`. */
+  coverMs: number;
   /** Do carimbo do próprio frame até o resultado pronto (FR-009). */
   e2eMs: number;
   instanceCount: number;

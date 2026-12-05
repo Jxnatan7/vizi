@@ -15,6 +15,8 @@ struct BenchmarkOptions: Record {
   @Field var warmupDiscard: Int = 25
   @Field var confidenceThreshold: Double = 0.25
   @Field var iouThreshold: Double = 0.7
+  /// A regra de cobertura (spec 009). Default inválido: o TypeScript sempre envia.
+  @Field var coverThreshold: Double = -1
 }
 
 /// Política da sessão de câmera. Também vem do TypeScript — princípio IV.
@@ -107,6 +109,11 @@ struct SessionOptions: Record {
   @Field var transform: String = "stretch"
   @Field var confidenceThreshold: Double = 0.25
   @Field var iouThreshold: Double = 0.7
+  /// A regra de cobertura (spec 009, R63): sai a detecção com esta fração ou
+  /// mais da silhueta dentro da de outra mais confiante. Em (0, 1].
+  /// **Default inválido de propósito**: se o TypeScript deixar de enviar, a
+  /// sessão é recusada na hora, em vez de contar com uma régua inventada aqui.
+  @Field var coverThreshold: Double = -1
   /// A faixa de interesse. A sessão começa por ela (spec 005, FR-002).
   @Field var band: BandPolicyRecord = BandPolicyRecord()
 }
@@ -227,6 +234,7 @@ public class ViziVisionModule: Module {
     AsyncFunction("runBenchmark") { (options: BenchmarkOptions) -> [String: Any] in
       let threshold = Float(options.confidenceThreshold)
       let iou = Float(options.iouThreshold)
+      let cover = try ViziVisionModule.validCoverThreshold(options.coverThreshold)
       let total = max(1, options.repetitions)
 
       var modelMs: [Double] = []
@@ -236,7 +244,8 @@ public class ViziVisionModule: Module {
 
       var lastInstances: [Instance] = []
       for _ in 0..<total {
-        let r = try self.engine.runOnce(confidenceThreshold: threshold, iouThreshold: iou)
+        let r = try self.engine.runOnce(
+          confidenceThreshold: threshold, iouThreshold: iou, coverThreshold: cover)
         modelMs.append(r.modelMs)
         cycleMs.append(r.cycleMs)
         lastInstances = r.instances
@@ -275,6 +284,10 @@ public class ViziVisionModule: Module {
     }
 
     AsyncFunction("startSession") { (options: SessionOptions) -> [String: Any] in
+      // Antes de mexer em qualquer estado: um limiar inválido recusa a sessão
+      // inteira (spec 009, FR-005) em vez de rodar com uma régua sem sentido.
+      _ = try ViziVisionModule.validCoverThreshold(options.coverThreshold)
+
       // Uma sessão nova começa ao vivo, venha a anterior de onde vier.
       self.endResultState()
 
@@ -302,6 +315,7 @@ public class ViziVisionModule: Module {
         mode: TransformMode(rawValue: options.transform) ?? .stretch,
         confidenceThreshold: Float(options.confidenceThreshold),
         iouThreshold: Float(options.iouThreshold),
+        coverThreshold: Float(options.coverThreshold),
         bandPolicy: BandPolicy(options.band))
       // O JavaScript espelha a faixa desde o primeiro frame. Se a view já
       // existir, ela recomeça no centro junto.
@@ -400,7 +414,8 @@ public class ViziVisionModule: Module {
         let result = try self.engine.run(
           on: square,
           confidenceThreshold: self.coordinator.confidenceThreshold,
-          iouThreshold: self.coordinator.iouThreshold)
+          iouThreshold: self.coordinator.iouThreshold,
+          coverThreshold: self.coordinator.coverThreshold)
 
         // Só os objetos da faixa daqui em diante — contagem, geometria, recorte
         // e overlay (FR-006). A faixa vale para a foto como para o ao vivo: as
@@ -1037,7 +1052,8 @@ public class ViziVisionModule: Module {
     let run = try engine.run(
       on: square.buffer,
       confidenceThreshold: coordinator.confidenceThreshold,
-      iouThreshold: coordinator.iouThreshold)
+      iouThreshold: coordinator.iouThreshold,
+      coverThreshold: coordinator.coverThreshold)
 
     let core = Reread.core(of: square.content, books: books)
     let inside = Reread.inside(run.instances, core: core, membership: options.rereadMembership)
@@ -1079,6 +1095,20 @@ public class ViziVisionModule: Module {
         membership: options.rereadMembership, run: run,
         rows: rows.map { $0.indices.compactMap(anchor) },
         lying: lying.compactMap(anchor)))
+  }
+
+  // MARK: - Política recebida
+
+  struct InvalidCoverThreshold: LocalizedError {
+    let value: Double
+    var errorDescription: String? { "coverThreshold inválido: \(value)" }
+  }
+
+  /// O limiar da regra de cobertura (spec 009) só vale em (0, 1]. Fora disso,
+  /// inclusive o -1 do default, quem chama recusa — o nativo não inventa régua.
+  private static func validCoverThreshold(_ value: Double) throws -> Float {
+    guard value > 0, value <= 1 else { throw InvalidCoverThreshold(value: value) }
+    return Float(value)
   }
 
   // MARK: - Transição

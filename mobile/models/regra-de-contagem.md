@@ -21,7 +21,8 @@ pasta, caixa e enfeite não contam, mesmo com cara de livro.
 | Deitado | sim, 1 cada | um contorno em cada um |
 | Escondido em parte | sim, se dá para ver que é livro sem adivinhar | um contorno na parte visível |
 | Escondido por inteiro | não | nada |
-| Cortado na borda da foto | na prova, enquadrar a prateleira inteira, com folga | marcar mesmo assim, na parte visível |
+| Cortado na borda da foto | não (confirmado em 04/12/2026); na prova, enquadrar a prateleira inteira, com folga | marcar mesmo assim, na parte visível |
+| Lombada muito fina (poucos pixels) | sim, 1, como qualquer outro (04/12/2026) | um contorno na lombada, como os outros |
 | Parece livro e não é (caixa, vaso, dobradiça, madeira, a peça clara ao lado da luminária) | não | nada, nunca |
 
 **Marcar não é contar.** No treino, toda foto tem **todos** os livros visíveis

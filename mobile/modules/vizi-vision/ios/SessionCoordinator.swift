@@ -40,6 +40,9 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
   // próprios, o SC-004 compararia contagens feitas com réguas diferentes.
   private(set) var confidenceThreshold: Float = -1
   private(set) var iouThreshold: Float = -1
+  /// A regra de cobertura (spec 009). Lido pela foto e pela releitura, pelo
+  /// mesmo motivo dos outros dois.
+  private(set) var coverThreshold: Float = -1
 
   /// Janela corrente. Zerada a cada amostra — médias acumuladas escondem
   /// exatamente a degradação que este marco procura.
@@ -47,6 +50,7 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
   private var transformMs: [Double] = []
   private var inferMs: [Double] = []
   private var decodeMs: [Double] = []
+  private var coverMs: [Double] = []
   private var e2eMs: [Double] = []
   private var lastInstanceCount = 0
 
@@ -79,7 +83,7 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
   // MARK: - Ciclo de vida
 
   func start(sampleIntervalMs: Int, mode: TransformMode,
-             confidenceThreshold: Float, iouThreshold: Float,
+             confidenceThreshold: Float, iouThreshold: Float, coverThreshold: Float,
              bandPolicy: BandPolicy) throws -> [String: Any] {
     gate.reset()
     telemetry.reset()
@@ -87,6 +91,7 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
     self.mode = mode
     self.confidenceThreshold = confidenceThreshold
     self.iouThreshold = iouThreshold
+    self.coverThreshold = coverThreshold
     // Toda sessão começa com a faixa no centro (FR-002), antes do primeiro
     // frame — é por isso que a política chega junto com a sessão.
     band.reset(policy: bandPolicy)
@@ -228,11 +233,13 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
     let tMs = Self.median(transformMs)
     let iMs = Self.median(inferMs)
     let dMs = Self.median(decodeMs)
+    let cMs = Self.median(coverMs)
     let eMs = Self.median(e2eMs)
     let count = lastInstanceCount
     transformMs.removeAll(keepingCapacity: true)
     inferMs.removeAll(keepingCapacity: true)
     decodeMs.removeAll(keepingCapacity: true)
+    coverMs.removeAll(keepingCapacity: true)
     e2eMs.removeAll(keepingCapacity: true)
     statsLock.unlock()
 
@@ -243,6 +250,7 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
       "transformMs": tMs,
       "inferMs": iMs,
       "decodeMs": dMs,
+      "coverMs": cMs,
       "e2eMs": eMs,
       "instanceCount": count,
       "overlayAttached": PreviewSink.shared.isAttached,
@@ -298,7 +306,8 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
     guard let result = try? engine.run(
       on: square,
       confidenceThreshold: confidenceThreshold,
-      iouThreshold: iouThreshold) else { return }
+      iouThreshold: iouThreshold,
+      coverThreshold: coverThreshold) else { return }
 
     // Ponta-a-ponta a partir do carimbo do PRÓPRIO frame (FR-009). Medir do
     // início do processamento esconderia o tempo que ele passou esperando.
@@ -323,6 +332,7 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
     transformMs.append(transformElapsed)
     inferMs.append(result.modelMs)
     decodeMs.append(result.decodeMs)
+    coverMs.append(result.coverMs)
     e2eMs.append(e2e)
     lastInstanceCount = counted
     statsLock.unlock()
@@ -353,6 +363,7 @@ final class SessionCoordinator: NSObject, CameraSessionDelegate {
     transformMs.removeAll(keepingCapacity: true)
     inferMs.removeAll(keepingCapacity: true)
     decodeMs.removeAll(keepingCapacity: true)
+    coverMs.removeAll(keepingCapacity: true)
     e2eMs.removeAll(keepingCapacity: true)
     statsLock.unlock()
   }
